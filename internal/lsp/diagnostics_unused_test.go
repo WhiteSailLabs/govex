@@ -104,6 +104,35 @@ export component App() {
 		}
 	})
 
+	t.Run("raw Go string with line comment marker", func(t *testing.T) {
+		src := "mod app\n" +
+			"from \"ui\" use { Card, Button }\n" +
+			"export component App() { return <div>{`Button // text`}<Card /></div> }\n"
+		diags := s.unusedImportDiagnostics("file:///App.gox", src)
+		if d := findUnused(diags, "Button"); d == nil {
+			t.Errorf("Button appears only in raw prose; expected H001, got %+v", diags)
+		}
+		if d := findUnused(diags, "Card"); d != nil {
+			t.Errorf("Card is used after the raw string, got %+v", d)
+		}
+	})
+
+	t.Run("raw Go string before component usage", func(t *testing.T) {
+		src := "mod app\n" +
+			"from \"ui\" use { Card, Button }\n" +
+			"const prose = `Button // example\n" +
+			"'single' and \"double\" quotes\n" +
+			"/* literal trailing backslash \\`\n" +
+			"export component App() { return <Card /> }\n"
+		diags := s.unusedImportDiagnostics("file:///App.gox", src)
+		if d := findUnused(diags, "Button"); d == nil {
+			t.Errorf("Button appears only in raw prose; expected H001, got %+v", diags)
+		}
+		if d := findUnused(diags, "Card"); d != nil {
+			t.Errorf("Card is used after the raw string, got %+v", d)
+		}
+	})
+
 	t.Run("css and export ignored", func(t *testing.T) {
 		src := `mod app
 from "css" use "app.css"
@@ -135,6 +164,15 @@ export component App() {
 			t.Errorf("Input is imported as alias TextInput; local name is TextInput, must not be reported as Input: %+v", d)
 		}
 	})
+}
+
+func TestStripCommentsAndStringsPreservesRawStringLayout(t *testing.T) {
+	// The backslash before the closing backtick is part of the raw string.
+	src := "x := `//\n\n/*\n\\` + y"
+	want := "x :=    \n\n  \n   + y"
+	if got := stripCommentsAndStrings(src); got != want {
+		t.Errorf("stripCommentsAndStrings(%q) = %q, want %q", src, got, want)
+	}
 }
 
 func TestUnusedNamedImportPublishedOnce(t *testing.T) {

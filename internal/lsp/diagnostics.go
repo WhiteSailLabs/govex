@@ -427,6 +427,24 @@ func stripCommentsAndStrings(text string) string {
 			}
 			continue
 		}
+		// Go raw string: only a backtick closes the literal.
+		if c == '`' {
+			b.WriteByte(' ')
+			i++
+			for i < len(text) {
+				ch := text[i]
+				i++
+				if ch == '\n' {
+					b.WriteByte('\n')
+				} else {
+					b.WriteByte(' ')
+				}
+				if ch == '`' {
+					break
+				}
+			}
+			continue
+		}
 		// Double-quoted string (stop at newline so an unclosed quote cannot swallow the file)
 		if c == '"' {
 			b.WriteByte(' ')
