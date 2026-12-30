@@ -51,6 +51,11 @@ func run(args []string) int {
 	}
 
 	if len(args) > 1 && hasHelpFlag(args[1:]) {
+		if args[0] == "add" && len(args) > 2 && (args[1] == "cp" || args[1] == "copy") {
+			if printCommandHelp("add cp") {
+				return 0
+			}
+		}
 		if printCommandHelp(args[0]) {
 			return 0
 		}
@@ -218,6 +223,7 @@ Usage:
   govex build [dir] [-o <binary>] [--port 3000] [--client-js] [--allow-local-ext] Compile .gox files with Vex and build a single native binary
   govex export [dir] [--out dist] [--base /subpath] [--client-js] [--force] Export the app's pages as a static site (GitHub Pages, Netlify, ...)
   govex add <name|url[@version]> [--as <alias>] [dir] Install a GoVex package into .gox/pkg/ and record it in _mod.gox / _mod.lock
+  govex add cp <source> [--out <dir>] [--as <alias>] [--force] [dir] Copy a .gox file or directory into your project and configure _mod.gox
   govex search [query]                             Search packages in the GoVex registry
   govex remove <alias> [dir]                      Remove a package and its unused dependencies
   govex pkg rm <alias> [dir]                      Alias for govex remove
@@ -296,12 +302,34 @@ Flags:
   --client-js             Keep components that can run in the browser working on the static site
   --force                 Overwrite existing output directory
   -h, --help              Show this help message`,
-	"add": `Usage: govex add <name|url[@version]> [--as <alias>] [--allow-insecure-http] [dir]
+	"add": `Usage:
+  govex add <name|url[@version]> [--as <alias>] [--allow-insecure-http] [dir]
+  govex add cp|copy <source> [--out <dir>] [--as <alias>] [--force] [--allow-insecure-http] [dir]
 
-Install a GoVex extension (by registry short name or repository URL) into .gox/pkg/ and record it in _mod.gox / _mod.lock.
+Install a GoVex extension (by registry short name or repository URL) into .gox/pkg/ and record it in _mod.gox / _mod.lock,
+or use "govex add cp" ("govex add copy") to vendor a local or remote .gox file/folder directly into your project source tree.
 
 Flags:
   --as <alias>            Override the _mod.gox alias name
+  --out, -o <dir>         (cp/copy) Relative destination directory inside project root
+  --force, -f             (cp/copy) Overwrite existing destination files
+  --allow-insecure-http   Allow plain http:// archive URLs
+  -h, --help              Show this help message`,
+	"add cp": `Usage: govex add cp|copy <source> [--out <dir>] [--as <alias>] [--force] [--allow-insecure-http] [dir]
+
+Copy a local or remote .gox file or component directory directly into [dir]/[--out],
+align its top-level "mod <alias>" declaration, and configure _mod.gox (_mods.gox) automatically.
+
+Examples:
+  govex add cp ../other-app/core/ui/Modal.gox --out core/ui
+  govex add copy ./shared/cards --out core/cards --as cards
+  govex add cp vexui//components/feedback/Toaster.gox --out core/ui
+  govex add cp github.com/org/kit//ui/dialogs@v0.2.0 --out core/dialogs
+
+Flags:
+  -o, --out <dir>         Relative destination directory inside project root
+  --as <alias>            Override the _mod.gox alias name
+  -f, --force             Overwrite existing destination files
   --allow-insecure-http   Allow plain http:// archive URLs
   -h, --help              Show this help message`,
 	"search": `Usage: govex search [query]
