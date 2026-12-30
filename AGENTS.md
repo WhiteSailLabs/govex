@@ -14,6 +14,8 @@ The full framework reference for AI assistants is `website/public/llms.txt` (ser
 
 - Anything computed from `state` or a `flow` must be a `derived` declaration, not `:=` (that runs once at mount; warning W033).
 - A component only accepts `<Card>...</Card>` children (otherwise E034) if it declares `children runtime.Children` (e.g. `children runtime.Children = nil` with `import "govex/runtime"`) and renders `{children}`.
+- JSX `{...}` expressions support `cond ? a : b` ternaries (e.g. `fill={active ? "#4DE8FF" : "#121830"}`); escape literal braces in JSX/SVG text as `{"{"}` and `{"}"}`.
+- In `styles.Style`, use `Shadow` (not `BoxShadow`) for `box-shadow`, `Bg` for `background`, `Radius` for `border-radius`, and `BackgroundClip` / `WebkitBackgroundClip` / `WebkitTextFillColor` for gradient text.
 - `import` is for Go packages only. GoX components and CSS go through `from "<alias>" use ...` and the aliases in `_mod.gox`.
 - Every `<button>` needs `type`, every `<img>` an `alt`, every form field a label.
 - Do not change `state` from your own goroutine: use `ctx.Update(func() { ... })`.

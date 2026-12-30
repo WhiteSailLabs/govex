@@ -106,7 +106,7 @@ Using a component: `<Card title="Hi" count={3} />`. Props are the Go parameters,
 3. **Never write to `state` from your own goroutine.** Use `ctx.Update(func() { ... })` (see Background work).
 4. **`import` is for Go packages only.** GoX components/CSS go through `from "alias" use ...`. Relative paths or aliases in `import` are errors (E002/E003).
 5. **Every `<button>` needs `type="button"|"submit"|"reset"` (W035); every `<img>` needs `alt` (W034); every `<input>/<select>/<textarea>` needs a label (a wrapping `<label>Name <input .../></label>`, a `<label for=id>`, `aria-label`, or `title`; W037).** Use `<button>` for clicks, not `<div onClick>` (W038).
-6. **`{expr}` is HTML-escaped.** To output markup you trust (e.g. Markdown you rendered), return `runtime.HTML` from `github.com/govex-go/govex/pkg/runtime`. Never wrap user input in it.
+6. **`{expr}` is HTML-escaped and supports `cond ? a : b` ternaries.** Use `fill={active ? "#4DE8FF" : "#121830"}` instead of `func() string { ... }()` IIFEs in JSX/SVG attributes. Escape literal `{` and `}` in JSX/SVG text as `{"{"}` and `{"}"}`. To output markup you trust (e.g. Markdown you rendered), return `runtime.HTML` from `github.com/govex-go/govex/pkg/runtime`. Never wrap user input in it.
 7. In a list, give repeated components a `key` when they hold their own state.
 8. The root component of a minimal app must be named `App` with zero parameters.
 
@@ -175,7 +175,7 @@ var Card = styles.Style{
   - Margins (`Margin`, `MarginTop`, `MarginRight`, `MarginBottom`, `MarginLeft`)
   - Padding (`Padding`, `PaddingTop`, `PaddingRight`, `PaddingBottom`, `PaddingLeft`)
   - Borders (`Border`, `BorderTop`, `BorderRight`, `BorderBottom`, `BorderLeft`, `BorderColor`, `BorderCollapse`, `Radius`)
-  - Color and effects (`Bg`, `Color`, `Shadow`, `BackdropFilter`, `MixBlendMode`, `Isolation`, `Opacity`, `ClipPath`, `MaskImage`, `WebkitMaskImage`)
+  - Color and effects (`Bg`, `Color`, `Shadow`, `Filter`, `BackdropFilter`, `MixBlendMode`, `Isolation`, `Opacity`, `ClipPath`, `MaskImage`, `WebkitMaskImage`, `BackgroundClip`, `WebkitBackgroundClip`, `WebkitTextFillColor`)
   - Interaction (`Content`, `Cursor`, `PointerEvents`, `Visibility`, `UserSelect`, `Resize`, `Appearance`, `AccentColor`, `ListStyle`)
   - Outline (`Outline`, `OutlineColor`, `OutlineOffset`)
   - Motion (`Transform`, `Transition`, `Animation`)
