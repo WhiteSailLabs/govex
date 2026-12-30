@@ -42,8 +42,11 @@ func lockPackages(dir string) (func(), error) {
 	return func() { os.Remove(path) }, nil
 }
 
-// RunAdd implements `govex add <target> [--as <alias>] [dir]`.
+// RunAdd implements `govex add <target> [--as <alias>] [dir]` and `govex add cp|copy ...`.
 func RunAdd(args []string) error {
+	if len(args) > 0 && (args[0] == "cp" || args[0] == "copy") {
+		return RunAddCopy(args[1:])
+	}
 	opts, err := parseAddArgs(args)
 	if err != nil {
 		return err

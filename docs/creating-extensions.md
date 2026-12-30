@@ -205,6 +205,8 @@ Once your extension is tagged and published:
    ```bash
    govex search myui
    govex add myui
+   # Or copy an individual component or subfolder directly into their own source tree:
+   govex add cp myui//components/Alert.gox --out core/ui
    ```
 2. Share the repository in [GitHub Discussions](https://github.com/govex-go/govex/discussions) — we love helping contributors polish community extensions and featuring useful ones in the official GoVex documentation!
 
